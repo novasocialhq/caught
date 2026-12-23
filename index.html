@@ -1,301 +1,1028 @@
-<h1>Trang web cua Caught</h1>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Caught - Game Lén Lút Bựa</title>
-    <style>
-        body {
-            background-color: #1a1a1a;
-            color: #ffffff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-            overflow: hidden;
-        }
-        .game-container {
-            width: 500px;
-            background: #2a2a2a;
-            border: 3px solid #444;
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
-            position: relative;
-        }
-        h1 { margin-top: 0; color: #ff4757; font-size: 28px; }
-        .status-box {
-            font-size: 18px;
-            margin: 15px 0;
-            min-height: 40px;
-            font-weight: bold;
-        }
-        .warning {
-            color: #ffa502;
-            font-size: 20px;
-            animation: blink 0.5s infinite alternate;
-        }
-        @keyframes blink {
-            from { opacity: 1; }
-            to { opacity: 0.3; }
-        }
-        .progress-bar-container {
-            width: 100%;
-            background: #444;
-            border-radius: 6px;
-            height: 20px;
-            margin: 15px 0;
-            overflow: hidden;
-        }
-        .progress-bar {
-            width: 0%;
-            height: 100%;
-            background: #2ed573;
-            transition: width 0.1s;
-        }
-        .challenge-box {
-            background: #333;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            border: 2px dashed #666;
-        }
-        .twister-text {
-            font-size: 20px;
-            color: #74b9ff;
-            margin-bottom: 10px;
-        }
-        input[type="text"] {
-            width: 80%;
-            padding: 10px;
-            font-size: 16px;
-            border-radius: 6px;
-            border: none;
-            text-align: center;
-            background: #444;
-            color: #fff;
-            outline: none;
-        }
-        .btn {
-            background: #ff4757;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            font-size: 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-        .btn:hover { background: #ff6b81; }
-        .hidden { display: none; }
-        .instructions {
-            font-size: 14px;
-            color: #aaa;
-            margin-top: 10px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Còn 3 Ngày Nữa Có Lương - Bào Sức Simulator</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: #0d0d0d; display: flex; align-items: center; justify-content: center;
+      font-family: Arial, Helvetica, sans-serif; overflow: hidden;
+    }
+
+    #game {
+      position: relative; width: 100%; max-width: 420px; height: 100dvh; max-height: 760px;
+      background: #222; border: 3px solid #000; overflow: hidden;
+      box-shadow: 0 0 30px rgba(0,0,0,0.9);
+    }
+
+    #scene {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      image-rendering: pixelated; image-rendering: crisp-edges;
+      display: block; cursor: pointer;
+    }
+
+    /* Hiệu ứng mắt sụp (không chặn nút bấm dưới đáy) */
+    .eyelid {
+      position: absolute; left: 0; width: 100%; pointer-events: none; z-index: 12;
+      transition: height 0.12s linear;
+    }
+    #eyelid-top {
+      top: 0; height: 0%;
+      background: linear-gradient(to bottom, #000 55%, rgba(0,0,0,0.85) 80%, transparent 100%);
+    }
+    #eyelid-bottom {
+      bottom: 0; height: 0%;
+      background: linear-gradient(to top, #000 45%, rgba(0,0,0,0.82) 78%, transparent 100%);
+    }
+
+    /* Tiêu đề phèn đỏ viền đen kiểu game meme Việt */
+    #header {
+      position: absolute; top: 8px; left: 0; right: 0; text-align: center;
+      z-index: 20; pointer-events: none; padding: 0 8px;
+    }
+    .title {
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: clamp(20px, 6vw, 27px); color: #d62828; letter-spacing: 0.5px;
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 0 #000;
+      line-height: 1.05;
+    }
+    .subtitle {
+      color: #fff; font-size: 13px; font-weight: bold; margin-top: 2px;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+    }
+
+    /* HUD góc trái / phải */
+    #hud {
+      position: absolute; top: 56px; left: 8px; right: 8px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      z-index: 20; pointer-events: none; gap: 6px;
+    }
+    .hud-left {
+      color: #fff; font-weight: bold; font-size: 13px; line-height: 1.3;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+    }
+    .debt-text { color: #ff6b6b; }
+    .day-bar-wrap {
+      width: 118px; height: 8px; background: #222; border: 2px solid #000; margin-top: 3px;
+    }
+    #day-bar { height: 100%; width: 0%; background: #f4d35e; }
+
+    .hud-right { width: 138px; display: flex; flex-direction: column; gap: 5px; }
+    .stat-box {
+      position: relative; height: 22px; background: #300; border: 2px solid #000;
+      overflow: hidden;
+    }
+    .stat-fill { height: 100%; width: 80%; background: #c1121f; transition: width 0.08s linear; }
+    .stat-fill.hunger { background: #e85d04; }
+    .stat-label {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: bold; color: #fff;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    }
+
+    /* Vùng popup troll */
+    #popup-layer {
+      position: absolute; top: 120px; bottom: 165px; left: 0; right: 0;
+      z-index: 22; pointer-events: none; overflow: hidden;
+    }
+    .popup {
+      position: absolute; pointer-events: auto; cursor: pointer;
+      max-width: 195px; padding: 6px 8px; font-size: 12px; font-weight: bold;
+      line-height: 1.25; border: 2px solid #000; box-shadow: 3px 3px 0 rgba(0,0,0,0.85);
+      animation: popIn 0.14s steps(3);
+    }
+    .popup.boss { background: #fff3b0; color: #000; }
+    .popup.debt { background: #ffccd5; color: #660708; }
+    .popup.deadline { background: #d62828; color: #fff; }
+    .popup.lucky { background: #b7e4c7; color: #081c15; border-color: #1b4332; }
+    .popup .p-tag { font-size: 10px; opacity: 0.9; display: block; margin-bottom: 2px; text-transform: uppercase; }
+    .popup .p-hint { font-size: 10px; display: block; margin-top: 3px; text-decoration: underline; }
+    @keyframes popIn { from { transform: scale(0.5); } to { transform: scale(1); } }
+
+    /* Chữ bay +25k / -150k */
+    #float-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+    .float-txt {
+      position: absolute; font-size: 15px; font-weight: 900; color: #fff;
+      text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000;
+      animation: floatUp 1.25s ease-out forwards; white-space: nowrap;
+    }
+    .float-txt.bad { color: #ff4d4d; }
+    .float-txt.good { color: #70e000; }
+    .float-txt.warn { color: #ffea00; }
+    @keyframes floatUp {
+      0% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -58px) scale(1.08); opacity: 0; }
+    }
+
+    /* Cảnh báo ngủ gục */
+    #sleep-warn {
+      position: absolute; bottom: 162px; left: 0; right: 0; text-align: center;
+      color: #ffea00; font-size: 16px; font-weight: 900; z-index: 26; pointer-events: none;
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+      display: none; animation: blink 0.45s steps(2) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Thanh nút Unity thô dưới đáy */
+    #controls {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 8px 10px 10px;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 70%, transparent 100%);
+      z-index: 30; display: flex; flex-direction: column; gap: 6px;
+    }
+    .retro-btn {
+      width: 100%; border: 3px solid #000; font-family: Arial, sans-serif;
+      font-weight: 900; cursor: pointer; text-align: center; padding: 9px 6px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -3px 0 rgba(0,0,0,0.35);
+      active: translateY(2px);
+    }
+    .retro-btn:active { transform: translateY(2px); }
+    #btn-work {
+      position: relative; background: #2b9348; color: #fff; font-size: 14px; overflow: hidden;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    }
+    #work-prog {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+      background: rgba(255, 234, 0, 0.35); pointer-events: none;
+    }
+    #btn-work span { position: relative; z-index: 1; }
+    .btn-row { display: flex; gap: 6px; }
+    #btn-slap {
+      flex: 1.35; background: #d62828; color: #fff; font-size: 14px;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    }
+    #btn-noodle { flex: 1; background: #8d99ae; color: #111; font-size: 13px; }
+    #btn-noodle:disabled { background: #4a4e57; color: #222; cursor: not-allowed; }
+    .hint {
+      text-align: center; color: #ddd; font-size: 10px; font-weight: bold;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000;
+    }
+
+    /* Overlay Start / Game Over / Win */
+    .overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.82); z-index: 40;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px; text-align: center; color: #fff;
+    }
+    .hidden { display: none !important; }
+    .panel {
+      width: 100%; background: #2b2d26; border: 3px solid #000; padding: 14px;
+      box-shadow: 5px 5px 0 #000;
+    }
+    .panel h2 {
+      margin: 0 0 8px; font-family: Impact, "Arial Black", sans-serif;
+      font-size: 24px; color: #e63946;
+      text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+    }
+    .panel.win h2 { color: #80ed99; }
+    .panel p { font-size: 13px; line-height: 1.4; margin: 6px 0; }
+    .stats-grid {
+      text-align: left; background: #1a1b17; border: 2px solid #000;
+      padding: 8px 10px; margin: 10px 0; font-size: 12px; line-height: 1.6;
+    }
+    .rank-tag {
+      background: #ffb703; color: #000; font-weight: 900; padding: 4px 8px;
+      border: 2px solid #000; display: inline-block; margin: 6px 0 10px; font-size: 13px;
+    }
+    .ov-btn {
+      width: 100%; padding: 10px; margin-top: 6px; border: 3px solid #000;
+      font-weight: 900; font-size: 14px; cursor: pointer;
+    }
+    .ov-btn.start { background: #d62828; color: #fff; }
+    .ov-btn.loan { background: #ffb703; color: #000; }
+
+    #flash {
+      position: absolute; inset: 0; pointer-events: none; z-index: 35; opacity: 0;
+      transition: opacity 0.12s;
+    }
+  </style>
 </head>
 <body>
+  <div id="game">
+    <canvas id="scene" width="216" height="384"></canvas>
 
-    <div class="game-container">
-        <h1>CAUGHT! 🕵️‍♂️</h1>
-        
-        <!-- Màn hình bắt đầu -->
-        <div id="start-screen">
-            <p>Đừng để bị bắt quả tang khi đang "làm việc riêng"!</p>
-            <p class="instructions">Luật chơi: Liên tục bấm phím <b>SPACEBAR (Khoảng trắng)</b> để tích thanh tiến trình, đồng thời gõ lại thật nhanh câu líu lưỡi xuất hiện. Khi có tiếng động/cảnh báo, phải <b>DỪNG NGAY LẬP TỨC</b>!</p>
-            <button class="btn" onclick="startGame()">BẮT ĐẦU CHƠI</button>
-        </div>
+    <div id="eyelid-top" class="eyelid"></div>
+    <div id="eyelid-bottom" class="eyelid"></div>
+    <div id="flash"></div>
 
-        <!-- Màn hình chơi chính -->
-        <div id="play-screen" class="hidden">
-            <div id="alert-box" class="status-box">Trạng thái: An toàn... Cứ tiếp tục đi!</div>
-            
-            <div class="progress-bar-container">
-                <div id="progress" class="progress-bar"></div>
-            </div>
-            <p>Tiến trình hoàn thành: <span id="progress-text">0</span>%</p>
-
-            <div class="challenge-box">
-                <div class="twister-text" id="twister-target">Luộc hột vịt lộn</div>
-                <input type="text" id="user-input" placeholder="Gõ lại câu trên thật nhanh..." oninput="checkTwister()" autocomplete="off">
-            </div>
-
-            <div class="instructions">
-                💡 Mẹo: Nhấn liên tục <b>Space</b> để tăng tốc. Nhìn kỹ cảnh báo!
-            </div>
-        </div>
-
-        <!-- Màn hình kết thúc -->
-        <div id="gameover-screen" class="hidden">
-            <h2 id="gameover-title" style="color: #ff4757;">BỊ BẮT QUẢ TANG! 🚨</h2>
-            <p id="gameover-reason">Bạn đã bị phát hiện vì không dừng lại kịp lúc!</p>
-            <button class="btn" onclick="startGame chơi lại">CHƠI LẠI</button>
-        </div>
+    <div id="header">
+      <div class="title">CÒN 3 NGÀY NỮA CÓ LƯƠNG</div>
+      <div class="subtitle">Bào Sức Simulator</div>
     </div>
 
-    <script>
-        const twisters = [
-            "Luoc hot vit lon",
-            "Con ca ro rot",
-            "Ong but bat buc",
-            "Buoc qua cau",
-            "Mua rua lua"
-        ];
+    <div id="hud">
+      <div class="hud-left">
+        <div>NGÀY <span id="val-day">1</span> / 30</div>
+        <div>SỐ DƯ: <span id="val-bal">150.000đ</span></div>
+        <div class="debt-text">NỢ: -<span id="val-debt">0đ</span></div>
+        <div class="day-bar-wrap"><div id="day-bar"></div></div>
+      </div>
+      <div class="hud-right">
+        <div class="stat-box">
+          <div class="stat-fill" id="bar-energy"></div>
+          <div class="stat-label">TỈNH TÁO: <span id="val-energy">80</span>%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-fill hunger" id="bar-hunger"></div>
+          <div class="stat-label">NO BỤNG: <span id="val-hunger">75</span>%</div>
+        </div>
+      </div>
+    </div>
 
-        let gameActive = false;
-        let progress = 0;
-        let isDanger = false;
-        let dangerTimer;
-        let currentTwister = "";
-        let gameInterval;
+    <div id="popup-layer"></div>
+    <div id="float-layer"></div>
+    <div id="sleep-warn">⚠ MẮT SẮP SỤP! TÁT ĐI!</div>
 
-        const startScreen = document.getElementById("start-screen");
-        const playScreen = document.getElementById("play-screen");
-        const gameoverScreen = document.getElementById("gameover-screen");
-        const progressBar = document.getElementById("progress");
-        const progressText = document.getElementById("progress-text");
-        const alertBox = document.getElementById("alert-box");
-        const twisterTarget = document.getElementById("twister-target");
-        const userInput = document.getElementById("user-input");
-        const gameoverTitle = document.getElementById("gameover-title");
-        const gameoverReason = document.getElementById("gameover-reason");
+    <div id="controls">
+      <button id="btn-work" class="retro-btn">
+        <div id="work-prog"></div>
+        <span>GÕ DEADLINE (0/4 → +25.000đ)</span>
+      </button>
+      <div class="btn-row">
+        <button id="btn-slap" class="retro-btn">TÁT VÀO MẶT (+11% Tỉnh Táo)</button>
+        <button id="btn-noodle" class="retro-btn">Ăn mì sống (4k)</button>
+      </div>
+      <div class="hint">Phím tắt: [E/Click Laptop] Gõ việc • [Space/Lắc máy] Tát mặt • [M] Ăn mì</div>
+    </div>
 
-        function startGame() {
-            startScreen.classList.add("hidden");
-            gameoverScreen.classList.add("hidden");
-            playScreen.classList.remove("hidden");
-            
-            gameActive = true;
-            progress = 0;
-            isDanger = false;
-            setNewTwister();
-            userInput.value = "";
-            userInput.focus();
+    <!-- Màn hình bắt đầu -->
+    <div id="screen-start" class="overlay">
+      <div class="panel">
+        <h2>BÀO SỨC SIMULATOR</h2>
+        <p>Sống sót qua <b>30 ngày</b> với phòng trọ ẩm mốc, lương bèo, mì sống và deadline dí ngập mặt.</p>
+        <div class="stats-grid">
+          • <b>Gõ Deadline (4 lần)</b>: Kiếm +25.000đ (tốn tỉnh táo & bụng).<br>
+          • <b>Tát vào mặt</b>: Đập tan cơn buồn ngủ (hoặc lắc điện thoại).<br>
+          • <b>Ăn mì sống (4k)</b>: Chống đói gấp, nhưng xót ruột (-4% tỉnh táo).<br>
+          • <b>Chạm thông báo troll</b> để tắt trước khi sếp/chủ trọ hành bạn.<br>
+          • <b>Thua ngay</b> nếu Tỉnh táo/No bụng = 0% hoặc Nợ ≥ 1.000.000đ.
+        </div>
+        <button id="btn-start" class="ov-btn start">VÀO CA BÀO SỨC!</button>
+      </div>
+    </div>
 
-            // Vòng lặp tăng tiến trình tự nhiên và random sự kiện nguy hiểm
-            clearInterval(gameInterval);
-            gameInterval = setInterval(() => {
-                if (!gameActive) return;
+    <!-- Màn hình Game Over -->
+    <div id="screen-over" class="overlay hidden">
+      <div class="panel" id="over-panel">
+        <h2 id="over-title">BẠN ĐÃ GỤC NGÃ!</h2>
+        <p id="over-reason"></p>
+        <div class="rank-tag" id="over-rank">Nô lệ tư bản tập sự</div>
+        <div class="stats-grid" id="over-stats"></div>
+        <button id="btn-loan" class="ov-btn loan hidden">VAY NÓNG BẠN CÙNG PHÒNG (+50k, hồi máu)</button>
+        <button id="btn-restart" class="ov-btn start">CHƠI LẠI NGAY</button>
+      </div>
+    </div>
+  </div>
 
-                // Nếu đang trong vùng nguy hiểm mà người chơi vẫn cố bấm hoặc gõ -> Thua ngay lập tức
-                if (isDanger) {
-                    // Cho phép người chơi 0.8 giây để dừng mọi hành động
-                }
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const gameEl = document.getElementById('game');
+    const popupLayer = document.getElementById('popup-layer');
+    const floatLayer = document.getElementById('float-layer');
+    const flashEl = document.getElementById('flash');
 
-                // Cập nhật giao diện thanh tiến trình giảm nhẹ theo thời gian nếu không ấn
-                if (progress > 0) progress -= 0.2;
-                updateProgressUI();
+    const el = {
+      day: document.getElementById('val-day'),
+      bal: document.getElementById('val-bal'),
+      debt: document.getElementById('val-debt'),
+      dayBar: document.getElementById('day-bar'),
+      energy: document.getElementById('val-energy'),
+      hunger: document.getElementById('val-hunger'),
+      barEnergy: document.getElementById('bar-energy'),
+      barHunger: document.getElementById('bar-hunger'),
+      eyeTop: document.getElementById('eyelid-top'),
+      eyeBot: document.getElementById('eyelid-bottom'),
+      sleepWarn: document.getElementById('sleep-warn'),
+      btnWork: document.getElementById('btn-work'),
+      workProg: document.getElementById('work-prog'),
+      btnSlap: document.getElementById('btn-slap'),
+      btnNoodle: document.getElementById('btn-noodle'),
+      screenStart: document.getElementById('screen-start'),
+      screenOver: document.getElementById('screen-over'),
+      overPanel: document.getElementById('over-panel'),
+      overTitle: document.getElementById('over-title'),
+      overReason: document.getElementById('over-reason'),
+      overRank: document.getElementById('over-rank'),
+      overStats: document.getElementById('over-stats'),
+      btnLoan: document.getElementById('btn-loan'),
+    };
 
-                // Kiểm tra thắng
-                if (progress >= 100) {
-                    winGame();
-                }
-            }, 100);
+    const DAY_DURATION = 4.0; // ~2 phút cho trọn 30 ngày
+    const DEBT_LIMIT = 1000000;
 
-            // Lên lịch ngẫu nhiên xuất hiện tình trạng nguy hiểm (Cửa mở)
-            scheduleDanger();
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function sfx(type) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (type === 'slap') {
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.08, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const f = audioCtx.createBiquadFilter();
+        f.type = 'bandpass'; f.frequency.value = 1400;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.35, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+        src.start(now);
+      } else if (type === 'tap') {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(420 + Math.random() * 140, now);
+        g.gain.setValueAtTime(0.04, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+        o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.03);
+      } else if (type === 'crunch') {
+        for (let i = 0; i < 3; i++) {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(180 + Math.random() * 280, now + i * 0.045);
+          g.gain.setValueAtTime(0.06, now + i * 0.045);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.04);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + i * 0.045); o.stop(now + i * 0.045 + 0.04);
         }
-
-        function setNewTwister() {
-            currentTwister = twisters[Math.floor(Math.random() * twisters.length)];
-            twisterTarget.innerText = currentTwister;
-        }
-
-        // Lắng nghe phím bấm Spacebar để tăng tiến trình
-        window.addEventListener("keydown", (e) => {
-            if (!gameActive) return;
-
-            if (e.code === "Space") {
-                e.preventDefault(); // Chống cuộn trang
-                if (isDanger) {
-                    gameOver("Bạn đã bị phát hiện vì vẫn đang lén lút lúc có người bước vào phòng!");
-                    return;
-                }
-                progress += 3;
-                if (progress > 100) progress = 100;
-                updateProgressUI();
-            }
+      } else if (type === 'bad') {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(160, now);
+        o.frequency.linearRampToValueAtTime(75, now + 0.22);
+        g.gain.setValueAtTime(0.1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.23);
+      } else if (type === 'good') {
+        [523, 659, 784, 1046].forEach((freq, i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(freq, now + i * 0.06);
+          g.gain.setValueAtTime(0.1, now + i * 0.06);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.14);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.14);
         });
+      }
+    }
 
-        // Kiểm tra phần gõ câu líu lưỡi
-        function checkTwister() {
-            if (!gameActive) return;
-            if (isDanger) {
-                gameOver("Bạn bị bắt vì vẫn đang lo gõ phím khi có người vào phòng!");
-                return;
+    function fmt(n) {
+      return Math.round(Math.max(0, n)).toLocaleString('vi-VN') + 'đ';
+    }
+
+    let state = {};
+    let popups = [];
+    let popupSeq = 0;
+
+    function resetState() {
+      state = {
+        running: false,
+        gameOver: false,
+        day: 1,
+        dayTime: 0,
+        balance: 150000,
+        debt: 0,
+        energy: 82,
+        hunger: 78,
+        workStep: 0,
+        workGoal: 4,
+        totalEarned: 150000,
+        totalLost: 0,
+        slapCount: 0,
+        noodleCount: 0,
+        tasksDone: 0,
+        usedLoan: false,
+        badStreak: 0,
+        eventTimer: 2.2,
+        debtSpamTimer: 6,
+        lightsOut: 0,
+        slapAnim: 0,
+        tapAnim: 0,
+        shake: 0,
+        fanAngle: 0,
+        flickerPhase: 0,
+        warn27: false,
+      };
+      clearPopups();
+      updateHUD();
+    }
+
+    function clearPopups() {
+      popups.forEach(p => p.el.remove());
+      popups = [];
+    }
+
+    function flash(color, opacity = 0.32) {
+      flashEl.style.background = color;
+      flashEl.style.opacity = opacity;
+      setTimeout(() => { flashEl.style.opacity = '0'; }, 110);
+    }
+
+    function spawnFloat(text, xPct, yPct, cls = '') {
+      const div = document.createElement('div');
+      div.className = 'float-txt ' + cls;
+      div.textContent = text;
+      div.style.left = xPct + '%';
+      div.style.top = yPct + '%';
+      floatLayer.appendChild(div);
+      setTimeout(() => div.remove(), 1250);
+    }
+
+    function spend(amount) {
+      state.totalLost += amount;
+      if (state.balance >= amount) {
+        state.balance -= amount;
+      } else {
+        const rem = amount - state.balance;
+        state.balance = 0;
+        state.debt += rem;
+      }
+    }
+
+    function earn(amount) {
+      state.balance += amount;
+      state.totalEarned += amount;
+    }
+
+    // Dữ liệu sự kiện troll & Gacha cứu đói
+    const instantBad = [
+      { txt: 'Thủng lốp xe!', cost: 150000 },
+      { txt: 'Chủ trọ tăng tiền điện!', cost: 200000, lights: 3.2 },
+      { txt: 'Sếp trừ lương vì đi muộn 1 phút!', cost: 100000 },
+      { txt: 'Rớt dây sạc laptop, mua mới!', cost: 140000 },
+      { txt: 'Bạn rủ đi đám cưới xã giao!', cost: 200000 },
+      { txt: 'Tối qua quên tắt nước tràn sàn!', cost: 90000 },
+    ];
+    const bossPopups = [
+      { tag: 'SẾP TỔNG', txt: 'Sửa lại màu logo hợp phong thủy gấp!!' },
+      { tag: 'ĐỒNG NGHIỆP', txt: 'Làm nốt slide nhé tao bận đi cưới' },
+      { tag: 'GIẢNG VIÊN', txt: 'Ai vắng mặt buổi nay cấm thi nhé' },
+      { tag: 'CHỦ TRỌ', txt: 'Đóng tiền phòng trước 22h, không cắt điện!' },
+    ];
+    const luckyEvents = [
+      { txt: 'Nhặt 50k trong túi áo khoác cũ!', money: 50000, energy: 8, hunger: 0 },
+      { txt: 'Khách thương bo nóng +35k!', money: 35000, energy: 10, hunger: 0 },
+      { txt: 'Trà sữa xả hàng 0đ: hồi sức!', money: 0, energy: 24, hunger: 18 },
+      { txt: 'Mẹ ting ting bất ngờ +120k!', money: 120000, energy: 10, hunger: 0 },
+    ];
+
+    function addPopup(cfg) {
+      if (popups.length >= 4) return;
+      const div = document.createElement('div');
+      div.className = 'popup ' + cfg.type;
+      const left = 6 + Math.random() * 44;
+      const top = 4 + Math.random() * 68;
+      div.style.left = left + '%';
+      div.style.top = top + '%';
+
+      const p = {
+        id: ++popupSeq,
+        el: div,
+        type: cfg.type,
+        clicksLeft: cfg.clicks || 1,
+        timer: cfg.timer || null,
+        cost: cfg.cost || 0,
+        render() {
+          if (p.type === 'deadline') {
+            div.innerHTML = `<span class="p-tag">⏰ DEADLINE (${p.timer.toFixed(1)}s)</span>${cfg.txt}<span class="p-hint">Bấm ${p.clicksLeft} lần để nộp!</span>`;
+          } else {
+            const hint = p.clicksLeft > 1 ? `Bấm ${p.clicksLeft} lần để tắt!` : 'Chạm để tắt';
+            div.innerHTML = `<span class="p-tag">${cfg.tag}</span>${cfg.txt}<span class="p-hint">${hint}</span>`;
+          }
+        }
+      };
+      p.render();
+
+      div.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ensureAudio();
+        if (!state.running || state.gameOver) return;
+        p.clicksLeft--;
+        if (p.clicksLeft <= 0) {
+          sfx(p.type === 'lucky' ? 'good' : 'tap');
+          if (p.type === 'deadline') {
+            earn(45000);
+            spawnFloat('NỘP KỊP! +45k', left + 20, 42, 'good');
+          }
+          removePopup(p.id);
+        } else {
+          sfx('bad');
+          p.el.style.transform = 'translateX(' + (Math.random() > 0.5 ? 6 : -6) + 'px)';
+          setTimeout(() => { p.el.style.transform = ''; }, 70);
+          p.render();
+        }
+      });
+
+      popupLayer.appendChild(div);
+      popups.push(p);
+    }
+
+    function removePopup(id) {
+      const idx = popups.findIndex(x => x.id === id);
+      if (idx !== -1) {
+        popups[idx].el.remove();
+        popups.splice(idx, 1);
+      }
+    }
+
+    function triggerRandomEvent() {
+      // Cơ chế Pity Timer kiểu TikTok: khi gần thua hoặc xui liên tiếp -> tung Gacha cứu đói!
+      const isStruggling = state.energy < 30 || state.hunger < 30 || state.debt >= 550000;
+      const pityHit = (state.badStreak >= 3 && isStruggling) || Math.random() < (isStruggling ? 0.24 : 0.14);
+
+      if (pityHit) {
+        state.badStreak = 0;
+        const ev = luckyEvents[Math.floor(Math.random() * luckyEvents.length)];
+        if (ev.money) earn(ev.money);
+        if (ev.energy) state.energy = Math.min(100, state.energy + ev.energy);
+        if (ev.hunger) state.hunger = Math.min(100, state.hunger + ev.hunger);
+        sfx('good');
+        flash('#80ed99', 0.28);
+        spawnFloat('★ ' + ev.txt, 50, 38, 'good');
+        return;
+      }
+
+      state.badStreak++;
+      const roll = Math.random();
+      if (roll < 0.36) {
+        const ev = instantBad[Math.floor(Math.random() * instantBad.length)];
+        spend(ev.cost);
+        if (ev.lights) state.lightsOut = ev.lights;
+        state.shake = 7;
+        sfx('bad');
+        flash('#d62828', 0.25);
+        spawnFloat(`${ev.txt} -${fmt(ev.cost)}`, 50, 32 + Math.random() * 14, 'bad');
+      } else if (roll < 0.68) {
+        const b = bossPopups[Math.floor(Math.random() * bossPopups.length)];
+        const clicks = state.day >= 15 && b.tag === 'SẾP TỔNG' ? 2 : 1;
+        addPopup({ type: 'boss', tag: b.tag, txt: b.txt, clicks });
+        sfx('bad');
+      } else {
+        addPopup({
+          type: 'deadline',
+          txt: 'Nộp báo cáo thực tập gấp!',
+          clicks: state.day >= 20 ? 4 : 3,
+          timer: state.day >= 27 ? 6.0 : 7.5,
+          cost: 120000
+        });
+        sfx('bad');
+      }
+    }
+
+    function doWork() {
+      ensureAudio();
+      if (!state.running || state.gameOver) return;
+      state.workStep++;
+      state.tapAnim = 0.14;
+      state.energy = Math.max(0, state.energy - 1.1);
+      state.hunger = Math.max(0, state.hunger - 0.8);
+      sfx('tap');
+      if (state.workStep >= state.workGoal) {
+        state.workStep = 0;
+        state.tasksDone++;
+        earn(25000);
+        sfx('good');
+        spawnFloat('+25.000đ', 50, 56, 'good');
+      }
+      updateHUD();
+    }
+
+    function doSlap() {
+      ensureAudio();
+      if (!state.running || state.gameOver) return;
+      state.slapCount++;
+      state.energy = Math.min(100, state.energy + 11);
+      state.slapAnim = 0.55;
+      state.shake = 6;
+      sfx('slap');
+      flash('#ff3b3b', 0.22);
+      const msgs = ['BỐP! +11% Tỉnh!', 'CHÁT! TỈNH CHƯA?', 'ĐAU MÁ QUÁ!', 'CỐ LÊN EM ƠI!'];
+      spawnFloat(msgs[state.slapCount % msgs.length], 50, 44, 'warn');
+      updateHUD();
+    }
+
+    function doNoodle() {
+      ensureAudio();
+      if (!state.running || state.gameOver) return;
+      if (state.balance < 4000) {
+        sfx('bad');
+        spawnFloat('Không đủ 4k mua mì!', 50, 62, 'bad');
+        return;
+      }
+      state.balance -= 4000;
+      state.totalLost += 4000;
+      state.noodleCount++;
+      state.hunger = Math.min(100, state.hunger + 22);
+      state.energy = Math.max(0, state.energy - 4);
+      sfx('crunch');
+      spawnFloat('Rồm rộp! +22% No (-4% Tỉnh)', 50, 60, 'warn');
+      updateHUD();
+    }
+
+    function updateHUD() {
+      el.day.textContent = state.day;
+      el.bal.textContent = fmt(state.balance);
+      el.debt.textContent = fmt(state.debt);
+      el.dayBar.style.width = Math.min(100, (state.dayTime / DAY_DURATION) * 100) + '%';
+
+      const eVal = Math.round(state.energy);
+      const hVal = Math.round(state.hunger);
+      el.energy.textContent = eVal;
+      el.hunger.textContent = hVal;
+      el.barEnergy.style.width = eVal + '%';
+      el.barHunger.style.width = hVal + '%';
+
+      // Hiệu ứng mí mắt sụp khi thiếu ngủ
+      const lidPct = state.energy < 46 ? ((46 - state.energy) / 46) * 44 : 0;
+      el.eyeTop.style.height = lidPct + '%';
+      el.eyeBot.style.height = (lidPct * 0.65) + '%';
+      el.sleepWarn.style.display = state.energy < 30 && state.running ? 'block' : 'none';
+
+      // Tiến độ gõ deadline
+      el.workProg.style.width = (state.workStep / state.workGoal) * 100 + '%';
+      el.btnWork.querySelector('span').textContent = `GÕ DEADLINE (${state.workStep}/${state.workGoal} → +25.000đ)`;
+      el.btnNoodle.disabled = state.balance < 4000;
+    }
+
+    function getRank(win) {
+      if (win) return 'Sống Sót Khỏi Tư Bản (Hiếm)';
+      if (state.slapCount >= 25) return 'Bậc Thầy Tự Hành Xác';
+      if (state.day >= 27) return 'Gục Ngã Trước Cửa Thiên Đường';
+      if (state.noodleCount >= 8) return 'Chiến Thần Mì Sống';
+      if (state.debt >= DEBT_LIMIT) return 'Chúa Chổm Xóm Trọ';
+      return 'Nô Lệ Tư Bản Tập Sự';
+    }
+
+    function endGame(win, reason) {
+      state.running = false;
+      state.gameOver = true;
+      clearPopups();
+      el.screenOver.classList.remove('hidden');
+      el.overPanel.classList.toggle('win', win);
+      el.overTitle.textContent = win ? 'NGÀY 30: LƯƠNG VỀ!' : 'BẠN ĐÃ GỤC NGÃ!';
+      el.overReason.textContent = reason;
+      el.overRank.textContent = 'Danh hiệu: ' + getRank(win);
+      el.overStats.innerHTML =
+        `• Cầm cự: <b>Ngày ${state.day} / 30</b><br>` +
+        `• Tổng thu nhập: <b>${fmt(state.totalEarned)}</b><br>` +
+        `• Tổng bay màu: <b>${fmt(state.totalLost)}</b><br>` +
+        `• Số lần tự tát mặt: <b>${state.slapCount} lần</b><br>` +
+        `• Gói mì sống đã húp: <b>${state.noodleCount} gói</b>`;
+
+      if (!win && !state.usedLoan) {
+        el.btnLoan.classList.remove('hidden');
+      } else {
+        el.btnLoan.classList.add('hidden');
+      }
+      sfx(win ? 'good' : 'bad');
+    }
+
+    function takeLoan() {
+      state.usedLoan = true;
+      state.running = true;
+      state.gameOver = false;
+      state.energy = Math.max(state.energy, 48);
+      state.hunger = Math.max(state.hunger, 48);
+      state.balance += 50000;
+      state.debt = Math.min(state.debt + 50000, 720000);
+      state.debtSpamTimer = 3.5;
+      el.screenOver.classList.add('hidden');
+      sfx('good');
+      spawnFloat('Vay nóng +50k! Mai nó đòi nợ đấy...', 50, 42, 'warn');
+      updateHUD();
+    }
+
+    // Vẽ cảnh 3D low-poly "phèn" thủ công trên Canvas 216x384
+    function poly(pts, fill, stroke = null) {
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+    }
+
+    function drawScene(dt) {
+      ctx.save();
+      if (state.shake > 0) {
+        const sx = (Math.random() - 0.5) * state.shake;
+        const sy = (Math.random() - 0.5) * state.shake;
+        ctx.translate(sx, sy);
+        state.shake = Math.max(0, state.shake - dt * 22);
+      }
+
+      const dark = state.lightsOut > 0;
+      state.flickerPhase += dt * 9;
+      const flicker = dark || (Math.sin(state.flickerPhase) > 0.94 && Math.random() > 0.55);
+
+      // Trần nhà & Tường sau (màu xanh rêu xám bẩn kiểu PS1)
+      poly([[0, 0], [216, 0], [216, 108], [0, 108]], dark ? '#1a1d19' : '#3d4437');
+      poly([[0, 96], [216, 96], [216, 250], [0, 250]], dark ? '#242922' : '#646d58');
+      // Mảng tường trái & phải tạo góc hộp 3D
+      poly([[0, 62], [44, 104], [44, 250], [0, 290]], dark ? '#1c201a' : '#505847');
+      poly([[216, 62], [174, 104], [174, 250], [216, 290]], dark ? '#181b16' : '#4a5241');
+
+      // Vết ẩm mốc loang lổ trên tường
+      if (!dark) {
+        poly([[48, 102], [96, 100], [88, 128], [52, 120]], '#4e5642');
+        poly([[118, 106], [164, 102], [156, 140], [130, 124]], '#4a513e');
+        poly([[10, 130], [38, 142], [35, 190], [8, 178]], '#3e4535');
+      }
+
+      // Thanh đèn tuýp trên trần
+      poly([[56, 68], [156, 78], [156, 86], [56, 76]], flicker ? '#3b403c' : '#e6f0e8', '#111');
+      if (!flicker) {
+        const g = ctx.createRadialGradient(108, 90, 8, 108, 170, 150);
+        g.addColorStop(0, 'rgba(220,245,215,0.22)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 216, 384);
+      }
+
+      // Cửa sổ song sắt bên phải
+      poly([[184, 118], [214, 102], [214, 186], [184, 190]], '#161e21', '#222');
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 2;
+      for (let bx = 191; bx <= 207; bx += 8) {
+        ctx.beginPath(); ctx.moveTo(bx, 110); ctx.lineTo(bx, 189); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(184, 152); ctx.lineTo(214, 144); ctx.stroke();
+
+      // Sàn gạch hoa cũ
+      ctx.fillStyle = dark ? '#222' : '#736c58';
+      ctx.fillRect(0, 250, 216, 134);
+      for (let row = 0; row < 6; row++) {
+        for (let col = -1; col < 7; col++) {
+          const y0 = 250 + row * 24;
+          const x0 = col * 36 + (row % 2 ? 0 : 0);
+          ctx.strokeStyle = dark ? '#111' : '#4a4337';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x0, y0, 36, 24);
+          if (!dark) {
+            ctx.fillStyle = (row + col) % 2 === 0 ? '#5c6652' : '#85654e';
+            ctx.beginPath();
+            ctx.moveTo(x0 + 18, y0 + 4); ctx.lineTo(x0 + 28, y0 + 12);
+            ctx.lineTo(x0 + 18, y0 + 20); ctx.lineTo(x0 + 8, y0 + 12);
+            ctx.closePath(); ctx.fill();
+          }
+        }
+      }
+
+      // Chiếu cói dưới sàn
+      poly([[22, 260], [160, 258], [182, 314], [4, 318]], dark ? '#3e3522' : '#9c8657', '#3f3623');
+      if (!dark) {
+        ctx.strokeStyle = '#7e6a41';
+        for (let sx = 12; sx < 172; sx += 12) {
+          ctx.beginPath(); ctx.moveTo(sx, 260); ctx.lineTo(sx - 6, 316); ctx.stroke();
+        }
+      }
+
+      // Ghế nhựa xanh dương huyền thoại
+      poly([[34, 212], [58, 212], [60, 218], [32, 218]], '#2d6ac4', '#0e284f');
+      poly([[34, 218], [38, 218], [34, 252], [30, 252]], '#1e4b8f', '#0e284f');
+      poly([[54, 218], [58, 218], [62, 252], [58, 252]], '#1e4b8f', '#0e284f');
+      poly([[38, 218], [54, 218], [56, 232], [36, 232]], '#2659a8', '#0e284f');
+
+      // Quạt cây nhựa xanh (quay cánh khi có điện)
+      poly([[10, 252], [34, 252], [30, 260], [14, 260]], '#2f6f8f', '#111');
+      ctx.fillStyle = '#245973'; ctx.fillRect(20, 214, 4, 40);
+      ctx.beginPath(); ctx.arc(22, 200, 17, 0, Math.PI * 2);
+      ctx.fillStyle = '#233b47'; ctx.fill(); ctx.strokeStyle = '#538aa3'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (!dark) state.fanAngle += dt * 10;
+      ctx.save(); ctx.translate(22, 200); ctx.rotate(state.fanAngle);
+      for (let i = 0; i < 3; i++) {
+        ctx.rotate((Math.PI * 2) / 3);
+        ctx.fillStyle = '#4794b8';
+        ctx.fillRect(-3, -14, 6, 12);
+      }
+      ctx.restore();
+
+      // Bóng túi rác đen góc phải
+      poly([[184, 236], [206, 232], [214, 268], [176, 270]], '#161616', '#000');
+      // Chai nước suối xanh nhạt
+      ctx.fillStyle = '#5ea8d9'; ctx.fillRect(190, 266, 9, 24);
+      ctx.fillStyle = '#d8f3ff'; ctx.fillRect(192, 262, 5, 4);
+
+      // --- NHÂN VẬT SINH VIÊN LOW-POLY ---
+      const sleepyDrop = state.energy < 40 ? ((40 - state.energy) / 40) * 8 : 0;
+      const headBob = Math.sin(performance.now() * 0.004) * 1.3 + sleepyDrop;
+      const slapTilt = state.slapAnim > 0 ? Math.sin(state.slapAnim * 25) * 4 : 0;
+
+      // Chân khoanh
+      poly([[64, 260], [116, 260], [122, 286], [56, 286]], '#1f232c', '#000');
+      // Áo thun trắng bẩn (low-poly gù)
+      poly([[70, 202], [118, 200], [126, 258], [62, 260]], '#c9c3b4', '#222');
+      poly([[84, 224], [108, 232], [96, 252], [74, 246]], '#a69d8b'); // mảng bóng/bẩn
+      // Tay phải chống bàn / gõ phím
+      const handShift = state.tapAnim > 0 ? 3 : 0;
+      poly([[114, 208], [128, 234], [122, 242], [108, 218]], '#b69882', '#222');
+      poly([[120, 234], [134, 242 + handShift], [126, 248 + handShift], [115, 242]], '#b69882', '#222');
+
+      // Đầu + cổ
+      ctx.save();
+      ctx.translate(96 + slapTilt, 198 + headBob);
+      ctx.fillStyle = '#9c7e6a'; ctx.fillRect(-6, -6, 12, 12);
+      // Mặt đa giác xám hốc hác
+      poly([[-17, -42], [17, -42], [19, -14], [10, -2], [-10, -2], [-19, -14]], '#bda18e', '#222');
+      // Tóc đa giác nhọn lởm chởm
+      poly([[-20, -34], [-18, -50], [-8, -56], [-4, -49], [4, -57], [10, -49], [18, -53], [21, -34], [12, -38], [0, -34], [-11, -39]], '#1a1a1a', '#000');
+      // Quầng thâm mắt đen thui & kính cận
+      ctx.fillStyle = '#402c3e';
+      ctx.fillRect(-13, -27, 10, 7);
+      ctx.fillRect(3, -27, 10, 7);
+      // Mắt trắng & mí sụp
+      ctx.fillStyle = '#d9d9d9';
+      ctx.fillRect(-12, -26, 8, 4);
+      ctx.fillRect(4, -26, 8, 4);
+      ctx.fillStyle = '#111';
+      ctx.fillRect(-9, -25, 3, 3);
+      ctx.fillRect(7, -25, 3, 3);
+      const droop = state.energy < 50 ? Math.min(3, (50 - state.energy) / 14) : 0;
+      ctx.fillStyle = '#8b6f60';
+      ctx.fillRect(-12, -26, 8, droop);
+      ctx.fillRect(4, -26, 8, droop);
+      // Gọng kính
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(-14, -28, 12, 8);
+      ctx.strokeRect(2, -28, 12, 8);
+      ctx.beginPath(); ctx.moveTo(-2, -25); ctx.lineTo(2, -25); ctx.stroke();
+      // Miệng méo buồn bã
+      ctx.strokeStyle = '#3a2222'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-6, -10); ctx.lineTo(0, -12); ctx.lineTo(6, -9); ctx.stroke();
+
+      // Vết tát đỏ chót khi vừa bấm TÁT VÀO MẶT
+      if (state.slapAnim > 0) {
+        state.slapAnim = Math.max(0, state.slapAnim - dt);
+        ctx.fillStyle = `rgba(230, 30, 30, ${Math.min(0.85, state.slapAnim * 1.8)})`;
+        ctx.fillRect(6, -18, 9, 7);
+        ctx.fillRect(8, -21, 2, 4);
+        ctx.fillRect(11, -22, 2, 5);
+        ctx.fillRect(14, -20, 2, 4);
+      }
+      ctx.restore();
+
+      // --- BÀN GẤP & LAPTOP ---
+      // Chân sắt X
+      ctx.strokeStyle = '#262626'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(96, 250); ctx.lineTo(136, 296); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(134, 250); ctx.lineTo(96, 296); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(166, 246); ctx.lineTo(188, 286); ctx.stroke();
+      // Mặt bàn xám
+      poly([[84, 246], [176, 238], [190, 252], [96, 260]], '#999790', '#222');
+
+      // Laptop xám low-poly
+      poly([[122, 248], [150, 245], [160, 251], [130, 254]], '#606469', '#111');
+      poly([[130, 246], [164, 242], [168, 214], [134, 218]], '#7b8085', '#111');
+      // Ánh sáng xanh màn laptop hắt lên
+      if (!dark) {
+        const lg = ctx.createRadialGradient(125, 224, 4, 118, 222, 32);
+        lg.addColorStop(0, 'rgba(130,200,255,0.22)');
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = lg; ctx.fillRect(85, 190, 75, 65);
+      }
+
+      // Tô mì tôm + đũa trên bàn
+      poly([[94, 244], [116, 244], [113, 254], [97, 254]], '#e9ecef', '#222');
+      ctx.fillStyle = '#e0a938'; ctx.fillRect(96, 241, 18, 4);
+      ctx.strokeStyle = '#6f4e37'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(98, 233); ctx.lineTo(106, 243); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(102, 232); ctx.lineTo(109, 243); ctx.stroke();
+
+      // Gói mì hồng Hảo Hảo trên bàn & dưới sàn
+      poly([[116, 250], [132, 249], [136, 256], [120, 257]], '#e56b92', '#222');
+      poly([[56, 304], [78, 300], [84, 310], [62, 314]], '#e56b92', '#222');
+      ctx.fillStyle = '#ffd166'; ctx.fillRect(64, 303, 12, 4);
+
+      // Lon nước tăng lực bẹp dưới sàn
+      poly([[12, 298], [24, 294], [28, 302], [16, 306]], '#c1121f', '#111');
+      poly([[34, 294], [48, 290], [50, 299], [36, 302]], '#e9c46a', '#111');
+
+      if (state.tapAnim > 0) state.tapAnim = Math.max(0, state.tapAnim - dt);
+      ctx.restore();
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (state.running && !state.gameOver) {
+        // Tiến trình ngày & độ khó tăng vọt ngày 27-29 (Near-Miss)
+        state.dayTime += dt;
+        if (state.dayTime >= DAY_DURATION) {
+          state.dayTime -= DAY_DURATION;
+          state.day++;
+          if (state.day === 27 && !state.warn27) {
+            state.warn27 = true;
+            spawnFloat('NGÀY 27! SẮP CÓ LƯƠNG RỒI!', 50, 32, 'warn');
+          }
+          if (state.day > 30) {
+            state.day = 30;
+            endGame(true, 'Lương về +3.500.000đ! Nhưng trừ tiền trọ, điện, nợ, sửa xe... còn dư đúng 12.000đ. Chúc mừng!');
+          }
+        }
+
+        const lateMult = state.day >= 27 ? 1.45 : state.day >= 18 ? 1.2 : 1.0;
+        state.energy = Math.max(0, state.energy - 3.6 * lateMult * dt);
+        state.hunger = Math.max(0, state.hunger - 2.3 * lateMult * dt);
+        if (state.lightsOut > 0) state.lightsOut = Math.max(0, state.lightsOut - dt);
+
+        // Hẹn giờ sự kiện
+        state.eventTimer -= dt;
+        if (state.eventTimer <= 0) {
+          triggerRandomEvent();
+          const baseInt = state.day >= 27 ? 1.85 : state.day >= 16 ? 2.6 : 3.5;
+          state.eventTimer = baseInt + Math.random() * 1.1;
+        }
+
+        // Nếu đã vay nóng -> bạn cùng phòng spam đòi nợ
+        if (state.usedLoan) {
+          state.debtSpamTimer -= dt;
+          if (state.debtSpamTimer <= 0) {
+            addPopup({ type: 'debt', tag: 'BẠN CÙNG PHÒNG', txt: 'Trả tao 50k đi mày ơi, đói quá!' });
+            state.debtSpamTimer = 6.5 + Math.random() * 3.5;
+          }
+        }
+
+        // Đếm ngược deadline
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const p = popups[i];
+          if (p.type === 'deadline') {
+            p.timer -= dt;
+            if (p.timer <= 0) {
+              spend(p.cost);
+              state.shake = 8;
+              sfx('bad');
+              flash('#d62828', 0.3);
+              spawnFloat(`TRỄ DEADLINE! -${fmt(p.cost)}`, 50, 38, 'bad');
+              removePopup(p.id);
+            } else {
+              p.render();
             }
-
-            if (userInput.value.trim().toLowerCase() === currentTwister.toLowerCase()) {
-                progress += 15; // Thưởng điểm khi gõ đúng câu líu lưỡi
-                userInput.value = "";
-                setNewTwister();
-            }
+          }
         }
 
-        function updateProgressUI() {
-            progressBar.style.width = progress + "%";
-            progressText.innerText = Math.floor(progress);
+        // Kiểm tra thua cuộc
+        if (state.energy <= 0) {
+          endGame(false, `Bạn ngất xỉu vì thiếu ngủ ở ngày ${state.day} (còn ${30 - state.day} ngày có lương). Phí truyền nước: 500.000đ.`);
+        } else if (state.hunger <= 0) {
+          endGame(false, `Tụt đường huyết ngay trên chiếu ở ngày ${state.day} vì nhịn đói cày deadline.`);
+        } else if (state.debt >= DEBT_LIMIT) {
+          endGame(false, `Chủ trọ chốt khóa cửa vì nợ quá 1.000.000đ ngay ngày ${state.day}!`);
         }
 
-        function scheduleDanger() {
-            if (!gameActive) return;
-            
-            // Thời gian ngẫu nhiên từ 3 đến 7 giây sẽ có nguy hiểm xuất hiện
-            let randomTime = Math.random() * 4000 + 3000;
-            
-            dangerTimer = setTimeout(() => {
-                if (!gameActive) return;
-                
-                isDanger = true;
-                alertBox.innerText = "🚨 CẢNH BÁO: CÓ TIẾNG BƯỚC CHÂN! DỪNG NGAY LẬP TỨC! 🚨";
-                alertBox.classList.add("warning");
+        updateHUD();
+      }
 
-                // Cho người chơi 1.2 giây để nhận biết và dừng tay
-                setTimeout(() => {
-                    if (!gameActive) return;
-                    // Sau 1.2 giây nếu cửa mở hẳn mà vẫn đang thao tác hoặc không chú ý -> thua
-                    // (Thực tế trong khoảng thời gian warning này, nếu bấm phím hoặc gõ chữ sẽ bị bắt ngay lập tức ở hàm keydown/input)
-                    
-                    // Nếu qua được cảnh báo an toàn:
-                    setTimeout(() => {
-                        if (!gameActive) return;
-                        isDanger = false;
-                        alertBox.innerText = "An toàn... Tiếp tục hành động!";
-                        alertBox.classList.remove("warning");
-                        scheduleDanger(); // Lặp lại chu kỳ nguy hiểm tiếp theo
-                    }, 1500);
+      drawScene(dt);
+      requestAnimationFrame(loop);
+    }
 
-                }, 1200);
+    // Sự kiện điều khiển
+    document.getElementById('btn-start').addEventListener('click', () => {
+      ensureAudio();
+      resetState();
+      state.running = true;
+      el.screenStart.classList.add('hidden');
+      spawnFloat('Sống sót đến ngày 30 nhé!', 50, 36, 'warn');
+    });
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      ensureAudio();
+      resetState();
+      state.running = true;
+      el.screenOver.classList.add('hidden');
+    });
+    el.btnLoan.addEventListener('click', takeLoan);
+    el.btnWork.addEventListener('click', doWork);
+    el.btnSlap.addEventListener('click', doSlap);
+    el.btnNoodle.addEventListener('click', doNoodle);
+    canvas.addEventListener('click', doWork);
 
-            }, randomTime);
-        }
+    // Phím tắt bàn phím
+    window.addEventListener('keydown', (e) => {
+      if (!state.running || state.gameOver) return;
+      if (e.code === 'Space') { e.preventDefault(); doSlap(); }
+      else if (e.code === 'KeyE' || e.code === 'KeyW' || e.code === 'Enter') { e.preventDefault(); doWork(); }
+      else if (e.code === 'KeyM') { e.preventDefault(); doNoodle(); }
+    });
 
-        function gameOver(reason) {
-            gameActive = false;
-            clearTimeout(dangerTimer);
-            clearInterval(gameInterval);
-            playScreen.classList.add("hidden");
-            gameoverScreen.classList.remove("hidden");
-            gameoverTitle.innerText = "BỊ BẮT QUẢ TANG! 🚨";
-            gameoverReason.innerText = reason;
-        }
+    // Hỗ trợ lắc điện thoại thật để tát mặt
+    let lastShake = 0;
+    window.addEventListener('devicemotion', (e) => {
+      if (!state.running || state.gameOver) return;
+      const a = e.accelerationIncludingGravity;
+      if (!a) return;
+      const mag = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0);
+      const now = Date.now();
+      if (mag > 28 && now - lastShake > 350) {
+        lastShake = now;
+        doSlap();
+      }
+    });
 
-        function winGame() {
-            gameActive = false;
-            clearTimeout(dangerTimer);
-            clearInterval(gameInterval);
-            playScreen.classList.add("hidden");
-            gameoverScreen.classList.remove("hidden");
-            gameoverTitle.innerText = "🎉 CHIẾN THẮNG AN TOÀN! 🎉";
-            gameoverReason.innerText = "Bạn đã hoàn thành mục tiêu mà không bị ai phát hiện!";
-        }
-    </script>
+    resetState();
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
